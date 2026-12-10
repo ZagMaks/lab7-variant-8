@@ -106,6 +106,33 @@ def main() -> None:
         f"ШПФ = {fft_time_ms:.2f} мс, прискорення = {speedup:.1f}x"
     )
 
+    M_values = np.arange(1, N // 2 + 1)
+    rmse_values = np.empty(M_values.size, dtype=np.float64)
+
+    for idx, M in enumerate(M_values):
+        x_rec = idft_approx(X_fft, int(M))
+        rmse_values[idx] = np.sqrt(np.mean((x - x_rec) ** 2))
+
+    M1, M2 = 5, 15
+    rmse_max = 0.28
+
+    valid_idx = np.where(rmse_values <= rmse_max)[0]
+    if valid_idx.size == 0:
+        raise RuntimeError("Не знайдено кількості гармонік M, що задовольняє поріг RMSE_max.")
+
+    M_opt = int(M_values[valid_idx[0]])
+    rmse_opt = float(rmse_values[valid_idx[0]])
+
+    x_rec_M1 = idft_approx(X_fft, M1)
+    x_rec_M2 = idft_approx(X_fft, M2)
+    x_rec_opt = idft_approx(X_fft, M_opt)
+
+    rmse_M1 = float(rmse_values[M1 - 1])
+    rmse_M2 = float(rmse_values[M2 - 1])
+
+    print(f"RMSE(M1={M1}) = {rmse_M1:.4f} А | RMSE(M2={M2}) = {rmse_M2:.4f} А")
+    print(f"Оптимальна кількість гармонік: M_opt = {M_opt} (RMSE = {rmse_opt:.4f} А <= {rmse_max} А)")
+
 
 if __name__ == "__main__":
     main()
