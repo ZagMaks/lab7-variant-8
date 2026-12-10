@@ -21,10 +21,19 @@ def dft_matrix(x: np.ndarray) -> np.ndarray:
 
 def idft_approx(X: np.ndarray, M: int) -> np.ndarray:
     """Відновлення дійсного сигналу за першими M гармоніками."""
-    # TODO: 1. Створити нульовий комплексний масив X_trunc такої ж форми, як X
-    # TODO: 2. Перенести постійну складову X[0] та симетричні гармоніки [1:M+1] і [-M:]
-    # TODO: 3. Виконати обернене перетворення і повернути дійсну частину (np.real)
-    pass
+    N = X.size
+    if not (0 <= M <= N // 2):
+        raise ValueError(f"Кількість гармонік M має бути в межах [0, {N // 2}], отримано {M}")
+    X_trunc = np.zeros_like(X, dtype=np.complex128)
+    X_trunc[0] = X[0]
+    if M > 0:
+        X_trunc[1 : M + 1] = X[1 : M + 1]
+        X_trunc[-M:] = X[-M:]
+    n = np.arange(N).reshape((N, 1))
+    k = np.arange(N)
+    W_inv = np.exp(2j * np.pi * n * k / N) / N
+    x_rec = W_inv @ X_trunc
+    return np.real(x_rec)
 
 
 def fft_recursive(x: np.ndarray) -> np.ndarray:
