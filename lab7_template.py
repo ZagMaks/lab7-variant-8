@@ -1,3 +1,4 @@
+import time
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -38,8 +39,16 @@ def idft_approx(X: np.ndarray, M: int) -> np.ndarray:
 
 def fft_recursive(x: np.ndarray) -> np.ndarray:
     """Рекурсивний алгоритм ШПФ (Кулі — Тьюкі) для N = 2^p."""
-    # TODO: Реалізувати базовий випадок (N <= 1) та рекурсивне розбиття на x[::2] і x[1::2]
-    pass
+    N = x.size
+    if N <= 1:
+        return x.astype(np.complex128)
+    if N % 2 != 0:
+        raise ValueError(f"Довжина масиву для ШПФ має бути степенем двійки, отримано N={N}")
+
+    even = fft_recursive(x[::2])
+    odd = fft_recursive(x[1::2])
+    factor = np.exp(-2j * np.pi * np.arange(N // 2) / N) * odd
+    return np.concatenate([even + factor, even - factor])
 
 
 def main() -> None:
@@ -67,6 +76,35 @@ def main() -> None:
     assert np.array_equal(x0, x0_loaded)
     t, x = t_loaded, x_loaded
     print(f"Дані успішно збережено та перевірено у файлі 'signal_data.npz' (N = {N}, fs = {fs:.0f} Гц).")
+
+    X_dft = dft_matrix(x)
+    X_fft = fft_recursive(x)
+    X_ref = np.fft.fft(x)
+
+    dft_ok = bool(np.allclose(X_dft, X_ref))
+    fft_ok = bool(np.allclose(X_fft, X_ref))
+
+    N_bench = 1024
+    x_bench = rng.normal(0.0, 1.0, size=N_bench)
+    repeats = 10
+    t_start = time.perf_counter()
+    for _ in range(repeats):
+        dft_matrix(x_bench)
+    dft_time_ms = (time.perf_counter() - t_start) / repeats * 1000.0
+
+    t_start = time.perf_counter()
+    for _ in range(repeats):
+        fft_recursive(x_bench)
+    fft_time_ms = (time.perf_counter() - t_start) / repeats * 1000.0
+
+    speedup = dft_time_ms / fft_time_ms
+
+    print(f"Збіг dft_matrix з np.fft.fft:    {dft_ok}")
+    print(f"Збіг fft_recursive з np.fft.fft: {fft_ok}")
+    print(
+        f"Швидкодія (N = {N_bench}): ДПФ = {dft_time_ms:.2f} мс, "
+        f"ШПФ = {fft_time_ms:.2f} мс, прискорення = {speedup:.1f}x"
+    )
 
 
 if __name__ == "__main__":
