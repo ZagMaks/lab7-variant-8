@@ -206,7 +206,6 @@ def main() -> None:
         fontweight="bold",
     )
 
-    # Інформаційний текстовий блок із верифікацією та бенчмарком
     info_text = (
         f"Верифікація та швидкодія (N = {N_bench}):\n"
         f"• Збіг ДПФ з np.fft.fft: {dft_ok}\n"
@@ -230,7 +229,6 @@ def main() -> None:
         ),
     )
 
-    # --- Графік 3: Залежність похибки RMSE від кількості гармонік M ---
     ax_rmse = axes["rmse"]
     ax_rmse.plot(M_values, rmse_values, color="tab:blue", linewidth=1.8, label="RMSE(M)")
     ax_rmse.axhline(
@@ -262,7 +260,6 @@ def main() -> None:
         ),
     )
 
-    # --- Графік 4: Гістограма залишків при M_opt ---
     ax_hist = axes["hist"]
     residuals = x - x_rec_opt
     mu_res = float(np.mean(residuals))
@@ -294,7 +291,6 @@ def main() -> None:
     ax_hist.set_ylabel("Щільність")
     ax_hist.legend(loc="upper right")
 
-    # Збереження у файл перед викликом plt.show()
     report_file = "fourier_analysis_report.png"
     fig.savefig(report_file, dpi=300, bbox_inches="tight")
     print(f"Графічний звіт збережено у файл '{report_file}'.")
